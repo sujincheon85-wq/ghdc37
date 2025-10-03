@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>학생용 수학여행 안내</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{ --border:#e5e7eb; --muted:#6b7280; --bg:#ffffff; --ink:#111827; --sub:#374151 }
+    html,body{height:100%;background:var(--bg)}
+    body{margin:0;font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; color:var(--ink)}
+    .tab-btn{border-bottom:2px solid transparent;}
+    .tab-btn.active{border-color:#111827; color:#111827; font-weight:600}
+    .panel{display:none}
+    .panel.active{display:block}
+    .card{border:1px solid var(--border); border-radius:1rem; padding:1rem}
+    .grid-auto-fill{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:0.75rem; }
+    .nowrap{white-space:nowrap}
+    .fade{animation:fade .2s ease}
+    @keyframes fade{from{opacity:.0;transform:translateY(4px)} to{opacity:1;transform:none}}
+    .label{font-size:.75rem;color:var(--muted)}
+    .value{font-weight:600}
+
+    /* 이름칩: 중립 색상 (가로 배치) */
+    .name-chip{display:inline-block; border:1px solid var(--border); border-radius:9999px; padding:.35rem .7rem; margin:.25rem .25rem 0 0; font-size:.95rem; background:#f9fafb}
+
+    /* 방 카드의 호실 영역 배경색 (여: 연핑크, 남: 하늘색) */
+    .room-head{border-radius:.75rem; padding:.6rem .8rem; border:1px solid var(--border);}
+    .room-girl{ background:#ffe4ec; border-color:#f9cdda; }
+    .room-boy{  background:#e0f2ff; border-color:#b3e1ff; }
+
+    /* 표 공통 (가로 스크롤 금지) → 카드+그리드 기반 */
+    .kv{display:grid; grid-template-columns: 120px 1fr; gap:.25rem .75rem; align-items:center}
+    .kv .k{color:var(--muted)}
+    .kv .v{font-weight:600}
+
+    .img-caption{font-size:.8rem; color:var(--muted); margin-top:.25rem}
+  </style>
+</head>
+<body>
+  <main class="max-w-screen-md mx-auto px-4 pb-24">
+    <!-- 헤더 -->
+    <header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-200 mb-3">
+      <div class="max-w-screen-md mx-auto px-4 py-3">
+        <h1 class="text-xl font-bold">학생용 수학여행 안내</h1>
+        <p class="text-sm text-gray-500">일정 · 방 배정 · 버스 · 수하물 규정 · 개인 준비물 · 배달음식 규정 · 장소별 주의사항</p>
+      </div>
+      <!-- 탭 바 -->
+      <nav class="max-w-screen-md mx-auto px-1 pb-1">
+        <div class="grid grid-cols-3 gap-2 text-sm">
+          <button type="button" class="tab-btn py-2 px-2 rounded-md active" data-target="#home">메인</button>
+          <button type="button" class="tab-btn py-2 px-2 rounded-md" data-target="#schedule">일정</button>
+          <button type="button" class="tab-btn py-2 px-2 rounded-md" data-target="#rooms">방 배정</button>
+          <button type="button" class="tab-btn py-2 px-2 rounded-md" data-target="#bus">버스</button>
+          <button type="button" class="tab-btn py-2 px-2 rounded-md" data-target="#baggage">수하물 규정</button>
+          <button type="button" class="tab-btn py-2 px-2 rounded-md" data-target="#packing">개인 준비물</button>
+          <button type="button" class="tab-btn py-2 px-2 rounded-md" data-target="#delivery">배달음식 규정</button>
+          <button type="button" class="tab-btn py-2 px-2 rounded-md" data-target="#notes">장소별 주의사항</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- 메인 -->
+    <section id="home" class="panel active fade">
+      <div class="card">
+        <h2 class="text-lg font-semibold">내 정보 빠르게 찾기</h2>
+        <p class="text-sm text-gray-500 mb-3">이름을 입력하면 본인의 <span class="font-semibold">방 배정</span>과 <span class="font-semibold">일자별 탑승 버스</span>를 한 번에 보여줘요.</p>
+        <div class="flex gap-2 mb-3">
+          <input id="qName" type="text" placeholder="예: 김민지" class="flex-1 border rounded-lg px-3 py-2" />
+          <button id="btnFind" class="border rounded-lg px-3 py-2">찾기</button>
+        </div>
+        <div id="result" class="space-y-3"></div>
+      </div>
+
+      <div class="mt-4 grid-auto-fill">
+        <div class="card">
+          <h3 class="font-semibold">안내</h3>
+          <p class="text-sm text-gray-600">탭을 눌러 필요한 정보를 확인하세요. 모든 정보는 학교 안내에 따라 수시로 업데이트됩니다.</p>
+        </div>
+        <div class="card">
+          <h3 class="font-semibold">업데이트 기록</h3>
+          <ul class="list-disc pl-5 text-sm text-gray-600">
+            <li>v1.3: 샘플 데이터 전부 제거(일정/방/버스), 구조만 유지</li>
+            <li>v1.2: 스크립트 정리(에러 제거), 일정/버스/주의사항 서브탭 안정화, 방 호실 색상 적용</li>
+            <li>v1.1: 일정/버스 서브탭 로직 수정, 방 호실 색상 적용</li>
+            <li>v1.0: 학생용 초기 배포 (일정/방/버스/규정/주의사항)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 일정 -->
+    <section id="schedule" class="panel fade">
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-2">일정표</h2>
+        <!-- 1차 서브탭: 1일차/2일차/3일차/4일차 -->
+        <div id="schedule-subnav" class="flex flex-wrap gap-2 mb-2"></div>
+        <!-- 2차 서브탭: (3일차: 힐링/액티비티 A/액티비티 B) · (4일차: 1진/2진) -->
+        <div id="schedule-subnav-2" class="flex flex-wrap gap-2 mb-2"></div>
+        <!-- 콘텐츠 영역 -->
+        <div id="schedule-content" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 방 배정 (방 호실 배경 색상) -->
+    <section id="rooms" class="panel fade">
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-2">방 배정</h2>
+        <p class="text-sm text-gray-500 mb-2">방 <b>호실 영역</b>의 배경색으로 성별을 구분합니다. (여학생: 연핑크, 남학생: 하늘색)</p>
+        <!-- 1차 서브탭: 2-1 ~ 2-13 -->
+        <div id="rooms-subnav" class="flex flex-wrap gap-2 mb-2"></div>
+        <!-- 콘텐츠 영역 -->
+        <div id="rooms-content" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 버스 -->
+    <section id="bus" class="panel fade">
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-2">버스 배정</h2>
+        <p class="text-sm text-gray-500 mb-2">카테고리 → (필요 시) 테마/호차 서브탭 순서로 선택하세요.</p>
+        <!-- 1차 서브탭: 카테고리 -->
+        <div id="bus-subnav" class="flex flex-wrap gap-2 mb-2"></div>
+        <!-- 2차 서브탭: 호차 또는 테마 -->
+        <div id="bus-subnav-2" class="flex flex-wrap gap-2 mb-2"></div>
+        <!-- 3차 서브탭: (3일차 테마 선택 시) 테마별 호차 -->
+        <div id="bus-subnav-3" class="flex flex-wrap gap-2 mb-2"></div>
+        <!-- 콘텐츠 영역 -->
+        <div id="bus-content" class="space-y-3"></div>
+      </div>
+    </section>
+
+   <!-- 수하물 규정 (이미지 2장) -->
+<section id="baggage" class="panel fade">
+  <div class="card">
+    <h2 class="text-lg font-semibold mb-2">수하물 규정</h2>
+    <p class="text-sm text-gray-500 mb-3">학교에서 안내받은 수하물 규정 자료입니다.</p>
+    <div class="space-y-5">
+      <figure>
+        <img src="/ghdc33/보조배터리규정.jpg" alt="보조배터리 규정" class="w-full rounded-lg border" />
+        <figcaption class="img-caption">보조배터리 및 전자담배 기내 반입 절차</figcaption>
+      </figure>
+      <figure>
+        <img src="/ghdc33/수하물규정.jpg" alt="수하물 규정" class="w-full rounded-lg border" />
+        <figcaption class="img-caption">위험물 기내 반입 금지 안내</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+    <!-- 개인 준비물 -->
+<section id="packing" class="panel fade">
+  <div class="card">
+    <h2 class="text-lg font-semibold mb-2">개인 준비물</h2>
+    <p class="text-sm text-gray-500 mb-3">여행 시 반드시 챙겨야 할 준비물입니다.</p>
+    <ul class="space-y-2 text-sm text-gray-700">
+      <li>🪥 칫솔, 세면도구, 샴푸, 바디워시 등</li>
+      <li>🧴 수건 제공되나 찝찝할 경우 따로 준비</li>
+      <li>💨 개인 드라이기 (필요한 사람만)</li>
+      <li>🏊‍♀ 래쉬가드 수영복 또는 물놀이용 옷, 반바지, 개인 큰 타월 (제주 워터월드, 월정리 카약 대비)</li>
+      <li>🔋 휴대용 충전기 (수하물에 넣지 말고 반드시 기내로 가져갈 것)</li>
+      <li>💊 개인 복용약</li>
+    </ul>
+  </div>
+</section>
+
+
+    <!-- 배달음식 규정 -->
+    <section id="delivery" class="panel fade">
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-2">배달음식 규정</h2>
+        <ul id="delivery-rules" class="list-disc pl-5 text-sm text-gray-700 space-y-1"></ul>
+      </div>
+    </section>
+
+    <!-- 장소별 주의사항 -->
+    <section id="notes" class="panel fade">
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-2">장소별 주의사항</h2>
+        <!-- 서브탭: 동문시장 / 윈드카트1947 / 제주 워터월드 / 월정리 카약 / 안전사고 예방 -->
+        <div id="notes-subnav" class="flex flex-wrap gap-2 mb-2"></div>
+        <!-- 콘텐츠 영역 -->
+        <div id="notes-content" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= 데이터 SEEDS ======================= -->
+  <script>
+    // ✅ 일정 (교사용 형식과 동일) — 필요 시 D3의 테마/ D4의 진에 따른 세부데이터를 추가해도 됨
+    // ===== 일정 데이터 포맷 (실제 정보 입력 구간) =====
+// D3는 테마별(themes), D4는 진별(jins) 세부 일정 지원
+const SCHEDULE_DATA = [
+  {
+    day: 'D1',
+    title: '1일차 일정',
+    items: [
+      { time: '09:30', text: '학교 집결(시간 반드시 엄수)' },
+      { time: '10:30', text: '학교 출발' },
+      { time: '11:00', text: '김해공항 도착' },
+      { time: '12:15', text: '김해공항 비행기 출발' },
+      { time: '13:20', text: '제주공항 비행기 도착' },
+      { time: '14:30–15:30', text: '중식 (이레한정식)' },
+      { time: '15:40–16:40', text: '이호테우해변' },
+      { time: '17:00–18:30', text: '헬로키티 아일랜드' },
+      { time: '19:00', text: '숙소 도착 후 석식' }
+    ]
+  },
+  {
+    day: 'D2',
+    title: '2일차 일정',
+    items: [
+      { time: '08:00', text: '숙소 출발' },
+      { time: '09:30–11:00', text: '성산일출봉' },
+      { time: '11:20–13:30', text: '아쿠아플라넷' },
+      { time: '12:50', text: '오션아레나 공연' },
+      { time: '13:30–14:30', text: '중식 (아쿠아테라스)' },
+      { time: '15:10–18:00', text: '에코랜드' },
+      { time: '18:40', text: '숙소 도착 후 석식' }
+    ]
+  },
+  {
+    day: 'D3',
+    title: '3일차 테마별 일정',
+    themes: {
+      heal: [
+        { time: '08:30', text: '숙소 출발' },
+        { time: '09:00–10:30', text: '카멜리아힐' },
+        { time: '10:50–12:00', text: '오설록 티 뮤지엄' },
+        { time: '12:10–13:00', text: '중식 (스타월드푸드)' },
+        { time: '13:20–14:30', text: '아르떼뮤지엄 제주' },
+        { time: '15:00–16:30', text: '동문시장' },
+        { time: '17:00–18:00', text: '자연인족욕' },
+        { time: '19:00', text: '숙소 도착 후 석식' },
+        { time: '20:30~', text: '레크레이션' }
+      ],
+      actA: [
+        { time: '08:00', text: '숙소 출발' },
+        { time: '09:00–10:00', text: '자연인족욕' },
+        { time: '10:20–11:50', text: '동문시장' },
+        { time: '12:00–13:00', text: '중식 (탐라향)' },
+        { time: '14:00–16:00', text: '윈드 1947카트' },
+        { time: '16:20–17:50', text: '제주 워터월드' },
+        { time: '18:00', text: '숙소 도착 후 석식' },
+        { time: '20:30~', text: '레크레이션' }
+      ],
+      actB: [
+        { time: '08:30', text: '숙소 출발' },
+        { time: '09:50–10:40', text: '자연인족욕' },
+        { time: '11:00–12:30', text: '동문시장' },
+        { time: '12:40–13:40', text: '중식 (탐라향)' },
+        { time: '14:40–16:40', text: '윈드 1947카트' },
+        { time: '17:00–18:30', text: '제주 워터월드' },
+        { time: '18:40', text: '숙소 도착 후 석식' },
+        { time: '20:30~', text: '레크레이션' }
+      ]
+    }
+  },
+  {
+    day: 'D4',
+    title: '4일차 (1진/2진)',
+    jins: {
+      jin1: [
+        { time: '08:30', text: '숙소 출발' },
+        { time: '10:00–12:00', text: '월정리 카약 (생수 1인 1병)' },
+        { time: '12:30–13:30', text: '중식 (코델리아S뷔페)' },
+        { time: '13:40–14:40', text: '빛의 벙커' },
+        { time: '15:00–16:00', text: '비밀의 숲' },
+        { time: '17:00', text: '제주공항 도착 (빵+팩 주스)' },
+        { time: '19:15', text: '제주공항 비행기 출발' },
+        { time: '20:15', text: '김해공항 비행기 도착' },
+        { time: '21:30', text: '학교 도착 후 해산' }
+      ],
+      jin2: [
+        { time: '09:30', text: '숙소 출발' },
+        { time: '10:30–12:00', text: '빛의 벙커' },
+        { time: '12:10–13:10', text: '중식 (코델리아S뷔페)' },
+        { time: '13:40–14:40', text: '비밀의 숲' },
+        { time: '15:00–17:00', text: '월정리 카약 (생수 1인 1병)' },
+        { time: '18:00', text: '제주공항 도착 (빵+팩 주스)' },
+        { time: '20:00', text: '제주공항 비행기 출발' },
+        { time: '21:00', text: '김해공항 비행기 도착' },
+        { time: '22:00', text: '학교 도착 후 해산' }
+      ]
+    }
+  }
+]; // 실제 일정 데이터 입력 전까지 비워둠 // 실제 일정 데이터 입력 전까지 비워둠
+
+    // ======================= 전체 방 배정 데이터 =======================
+const ROOMS_DATA = [];
+
+// ---------------- 2-1반 ----------------
+ROOMS_DATA.push({
+  classId: "2-1",
+  className: "2-1반",
+  teacher: "이은주",
+  rooms: [
+    { room:"601", gender:"F", teacher:"이은주", names:[{name:"김민지",leader:true},{name:"노채원"}] },
+    { room:"620", gender:"F", teacher:"이은주", names:[{name:"김가은"},{name:"김지민",leader:true},{name:"선희주"},{name:"이주영"}] },
+    { room:"621", gender:"F", teacher:"이은주", names:[{name:"송시연",leader:true},{name:"윤시우"}] },
+    { room:"622", gender:"F", teacher:"이은주", names:[{name:"정유리",leader:true},{name:"조세연"},{name:"최유니"}] },
+    { room:"B501", gender:"M", teacher:"이은주", names:[{name:"박강재"},{name:"윤준호"},{name:"이지한"},{name:"조재환",leader:true}] },
+    { room:"B502", gender:"M", teacher:"이은주", names:[{name:"박지원"},{name:"백경민"},{name:"안석범",leader:true},{name:"임승희"}] },
+    { room:"B503", gender:"M", teacher:"이은주", names:[{name:"강민찬"},{name:"문민우"},{name:"윤휘식"},{name:"이지훈",leader:true}] },
+    { room:"B507", gender:"M", teacher:"이은주", names:[{name:"김현준"},{name:"손교창",leader:true},{name:"여민준"},{name:"탁연우"}] }
+  ]
+});
+
+// ---------------- 2-2반 ----------------
+ROOMS_DATA.push({
+  classId: "2-2",
+  className: "2-2반",
+  teacher: "한효식",
+  rooms: [
+    { room:"B307", gender:"F", teacher:"한효식", names:[{name:"박재은"},{name:"이주은",leader:true},{name:"조예슬"}] },
+    { room:"603", gender:"F", teacher:"한효식", names:[{name:"강여준",leader:true},{name:"김보영"}] },
+    { room:"605", gender:"F", teacher:"한효식", names:[{name:"김원영",leader:true},{name:"유수린"}] },
+    { room:"606", gender:"F", teacher:"한효식", names:[{name:"부명진",leader:true},{name:"손유리"}] },
+    { room:"B505", gender:"M", teacher:"한효식", names:[{name:"남휘준",leader:true},{name:"이민호"},{name:"추영욱"}] },
+    { room:"B506", gender:"M", teacher:"한효식", names:[{name:"김건우",leader:true},{name:"박상언"},{name:"윤준희"}] },
+    { room:"B508", gender:"M", teacher:"한효식", names:[{name:"강은찬"},{name:"김지민"},{name:"박한미루"},{name:"이상오",leader:true}] },
+    { room:"B509", gender:"M", teacher:"한효식", names:[{name:"김도균"},{name:"김찬영"},{name:"안지홍",leader:true},{name:"유건우"}] },
+    { room:"B512", gender:"M", teacher:"한효식", names:[{name:"김석준"},{name:"박신후"},{name:"이정인",leader:true}] }
+  ]
+});
+
+// ---------------- 2-3반 ----------------
+ROOMS_DATA.push({
+  classId: "2-3",
+  className: "2-3반",
+  teacher: "권해경",
+  rooms: [
+    { room:"618", gender:"F", teacher:"권해경", names:[{name:"김지안"},{name:"신주연"},{name:"조하윤",leader:true}] },
+    { room:"619", gender:"F", teacher:"권해경", names:[{name:"김민지"},{name:"서유은"},{name:"조하경",leader:true}] },
+    { room:"623", gender:"F", teacher:"권해경", names:[{name:"김수빈"},{name:"김윤지"},{name:"조서은",leader:true}] },
+    { room:"B510", gender:"M", teacher:"권해경", names:[{name:"고지원",leader:true},{name:"김민준"},{name:"이예준"},{name:"장우혁"}] },
+    { room:"B511", gender:"M", teacher:"권해경", names:[{name:"김건우"},{name:"이재찬"},{name:"최세원",leader:true},{name:"허정우"}] },
+    { room:"B513", gender:"M", teacher:"권해경", names:[{name:"김나균"},{name:"김대현",leader:true},{name:"김동윤"},{name:"최평진"}] },
+    { room:"B515", gender:"M", teacher:"권해경", names:[{name:"김민재",leader:true},{name:"장현석"},{name:"진동현"}] }
+  ]
+});
+
+// ---------------- 2-4반 ----------------
+ROOMS_DATA.push({
+  classId: "2-4",
+  className: "2-4반",
+  teacher: "김지은",
+  rooms: [
+    { room:"612", gender:"F", teacher:"김지은", names:[{name:"민정현",leader:true},{name:"주수현"}] },
+    { room:"613", gender:"F", teacher:"김지은", names:[{name:"이서영"},{name:"장예진"},{name:"전은",leader:true}] },
+    { room:"615", gender:"F", teacher:"김지은", names:[{name:"이도경"},{name:"이정연",leader:true},{name:"최서영"}] },
+    { room:"616", gender:"F", teacher:"김지은", names:[{name:"김민진",leader:true},{name:"서유영"},{name:"이현서"}] },
+    { room:"B601", gender:"M", teacher:"김지은", names:[{name:"김민준"},{name:"송시혁"},{name:"허승리",leader:true},{name:"홍승범"}] },
+    { room:"B602", gender:"M", teacher:"김지은", names:[{name:"배주호"},{name:"선광민",leader:true},{name:"정세윤"},{name:"정재훈"}] },
+    { room:"B603", gender:"M", teacher:"김지은", names:[{name:"김대연"},{name:"김하민"},{name:"이현준"},{name:"최은호",leader:true}] }
+  ]
+});
+
+// ---------------- 2-5반 ----------------
+ROOMS_DATA.push({
+  classId: "2-5",
+  className: "2-5반",
+  teacher: "임영아",
+  rooms: [
+    { room:"501", gender:"F", teacher:"임영아", names:[{name:"송해나",leader:true},{name:"고은서"}] },
+    { room:"502", gender:"F", teacher:"임영아", names:[{name:"강주현",leader:true},{name:"백지혜"}] },
+    { room:"503", gender:"F", teacher:"임영아", names:[{name:"구서형"},{name:"양다연",leader:true}] },
+    { room:"505", gender:"F", teacher:"임영아", names:[{name:"박소현",leader:true},{name:"박지민"}] },
+    { room:"506", gender:"F", teacher:"임영아", names:[{name:"이가연"},{name:"전한비",leader:true}] },
+    { room:"507", gender:"F", teacher:"임영아", names:[{name:"박재이",leader:true},{name:"허서연"}] },
+    { room:"508", gender:"F", teacher:"임영아", names:[{name:"권보경"},{name:"이도경",leader:true}] },
+    { room:"509", gender:"F", teacher:"임영아", names:[{name:"염아린",leader:true},{name:"이소윤"}] },
+    { room:"B607", gender:"M", teacher:"임영아", names:[{name:"송인성"},{name:"신지웅"},{name:"이동영",leader:true},{name:"정준서"}] },
+    { room:"B608", gender:"M", teacher:"임영아", names:[{name:"김강민"},{name:"서지호",leader:true},{name:"이유안"},{name:"한진우"}] },
+    { room:"B609", gender:"M", teacher:"임영아", names:[{name:"강민우"},{name:"권호승",leader:true},{name:"김건우"},{name:"김동헌"}] }
+  ]
+});
+
+// ---------------- 2-6반 ----------------
+ROOMS_DATA.push({
+  classId: "2-6",
+  className: "2-6반",
+  teacher: "김명준",
+  rooms: [
+    { room:"518", gender:"F", teacher:"김명준", names:[{name:"강지효"},{name:"박수빈",leader:true},{name:"박예빈"}] },
+    { room:"519", gender:"F", teacher:"김명준", names:[{name:"김화민",leader:true},{name:"배서윤"},{name:"최희주"}] },
+    { room:"520", gender:"F", teacher:"김명준", names:[{name:"김연우"},{name:"이지서",leader:true},{name:"이혜원"},{name:"전혜윤"}] },
+    { room:"521", gender:"F", teacher:"김명준", names:[{name:"이준서",leader:true},{name:"이지민"}] },
+    { room:"522", gender:"F", teacher:"김명준", names:[{name:"류아형"},{name:"박예진",leader:true}] },
+    { room:"B610", gender:"M", teacher:"김명준", names:[{name:"고준혁"},{name:"송현욱"},{name:"양진형",leader:true},{name:"최성민"}] },
+    { room:"B611", gender:"M", teacher:"김명준", names:[{name:"변주상"},{name:"박건오"},{name:"박태현"},{name:"정민규",leader:true}] },
+    { room:"B612", gender:"M", teacher:"김명준", names:[{name:"구준형"},{name:"김영민",leader:true},{name:"류경준"}] }
+  ]
+});
+
+// ---------------- 2-7반 ----------------
+ROOMS_DATA.push({
+  classId: "2-7",
+  className: "2-7반",
+  teacher: "황하나",
+  rooms: [
+    { room:"302", gender:"F", teacher:"황하나", names:[{name:"김도경",leader:true},{name:"윤채빈"}] },
+    { room:"303", gender:"F", teacher:"황하나", names:[{name:"김다연"},{name:"현애다",leader:true}] },
+    { room:"305", gender:"F", teacher:"황하나", names:[{name:"선정민",leader:true},{name:"조민채"}] },
+    { room:"306", gender:"F", teacher:"황하나", names:[{name:"강지윤",leader:true},{name:"김민서"}] },
+    { room:"307", gender:"F", teacher:"황하나", names:[{name:"최가은"},{name:"노가연",leader:true}] },
+    { room:"308", gender:"F", teacher:"황하나", names:[{name:"임지빈",leader:true},{name:"정현희"}] },
+    { room:"313", gender:"F", teacher:"황하나", names:[{name:"이휘윤"},{name:"조연지"},{name:"김민주",leader:true}] },
+    { room:"B613", gender:"M", teacher:"황하나", names:[{name:"하민찬"},{name:"이준규"},{name:"김도현"},{name:"권세빈",leader:true}] },
+    { room:"B615", gender:"M", teacher:"황하나", names:[{name:"황정현"},{name:"오민석"},{name:"안하랑",leader:true},{name:"박민규"}] },
+    { room:"B616", gender:"M", teacher:"황하나", names:[{name:"장현욱"},{name:"김명군"},{name:"최지원",leader:true},{name:"서형준"}] }
+  ]
+});
+
+// ---------------- 2-8반 ----------------
+ROOMS_DATA.push({
+  classId: "2-8",
+  className: "2-8반",
+  teacher: "유현주",
+  rooms: [
+    { room:"315", gender:"F", teacher:"유현주", names:[{name:"박시우"},{name:"박현주",leader:true},{name:"오유진"}] },
+    { room:"316", gender:"F", teacher:"유현주", names:[{name:"강은서"},{name:"정유진",leader:true},{name:"양예원"}] },
+    { room:"317", gender:"F", teacher:"유현주", names:[{name:"양가윤"},{name:"이승언"},{name:"이현서",leader:true}] },
+    { room:"318", gender:"F", teacher:"유현주", names:[{name:"박수빈",leader:true},{name:"안다은"},{name:"윤세현"}] },
+    { room:"319", gender:"F", teacher:"유현주", names:[{name:"김민지",leader:true},{name:"박연아"},{name:"전혜림"}] },
+    { room:"322", gender:"F", teacher:"유현주", names:[{name:"최지원"},{name:"진민주"},{name:"장예린",leader:true}] },
+    { room:"B203", gender:"M", teacher:"유현주", names:[{name:"전유찬",leader:true},{name:"노시후"},{name:"주우정"},{name:"김민준"}] },
+    { room:"B205", gender:"M", teacher:"유현주", names:[{name:"임시현",leader:true},{name:"박준수"},{name:"서형석"}] },
+    { room:"B212", gender:"M", teacher:"유현주", names:[{name:"이준희"},{name:"엄태욱",leader:true},{name:"정준우"},{name:"윤예성"}] }
+  ]
+});
+
+// ---------------- 2-9반 ----------------
+ROOMS_DATA.push({
+  classId: "2-9",
+  className: "2-9반",
+  teacher: "강영현",
+  rooms: [
+    { room:"201", gender:"F", teacher:"강영현", names:[{name:"오서윤",leader:true},{name:"이소미"},{name:"이한별"}] },
+    { room:"202", gender:"F", teacher:"강영현", names:[{name:"김서현"},{name:"김하경"},{name:"신은서",leader:true}] },
+    { room:"203", gender:"F", teacher:"강영현", names:[{name:"박보현"},{name:"박예지"},{name:"황수빈",leader:true}] },
+    { room:"320", gender:"F", teacher:"강영현", names:[{name:"구현지"},{name:"김민"},{name:"문소희",leader:true},{name:"황다현"}] },
+    { room:"321", gender:"F", teacher:"강영현", names:[{name:"김리원",leader:true},{name:"노혜진"}] },
+    { room:"323", gender:"F", teacher:"강영현", names:[{name:"김수민"},{name:"김하윤",leader:true},{name:"박민서"}] },
+    { room:"B701", gender:"M", teacher:"강영현", names:[{name:"김재서",leader:true},{name:"박준후"},{name:"안상민"}] },
+    { room:"B702", gender:"M", teacher:"강영현", names:[{name:"박성빈",leader:true},{name:"정영수"},{name:"조민재"}] },
+    { room:"B703", gender:"M", teacher:"강영현", names:[{name:"김종서"},{name:"박가람"},{name:"박호서",leader:true}] }
+  ]
+});
+
+// ---------------- 2-10반 ----------------
+ROOMS_DATA.push({
+  classId: "2-10",
+  className: "2-10반",
+  teacher: "권대혁",
+  rooms: [
+    { room:"207", gender:"F", teacher:"권대혁", names:[{name:"강예슬"},{name:"김온유",leader:true},{name:"이정윤"}] },
+    { room:"208", gender:"F", teacher:"권대혁", names:[{name:"구수영",leader:true},{name:"마재은"},{name:"이도연"}] },
+    { room:"309", gender:"F", teacher:"권대혁", names:[{name:"윤혜림"},{name:"정윤경",leader:true}] },
+    { room:"310", gender:"F", teacher:"권대혁", names:[{name:"박시원",leader:true},{name:"이지우"}] },
+    { room:"311", gender:"F", teacher:"권대혁", names:[{name:"김하진",leader:true},{name:"양정현"}] },
+    { room:"609", gender:"F", teacher:"권대혁", names:[{name:"공영서"},{name:"김태림",leader:true}] },
+    { room:"610", gender:"F", teacher:"권대혁", names:[{name:"부서현"},{name:"서채영",leader:true}] },
+    { room:"611", gender:"F", teacher:"권대혁", names:[{name:"이수아"},{name:"최유빈",leader:true}] },
+    { room:"B706", gender:"M", teacher:"권대혁", names:[{name:"변재욱",leader:true},{name:"이은재"}] },
+    { room:"B715", gender:"M", teacher:"권대혁", names:[{name:"김예닮"},{name:"신율"},{name:"여한을",leader:true},{name:"장연우"}] },
+    { room:"B716", gender:"M", teacher:"권대혁", names:[{name:"박윤후"},{name:"서인우",leader:true},{name:"윤상현"},{name:"민준서"}] }
+  ]
+});
+
+// ---------------- 2-11반 ----------------
+ROOMS_DATA.push({
+  classId: "2-11",
+  className: "2-11반",
+  teacher: "천수진",
+  rooms: [
+    { room:"B301", gender:"F", teacher:"천수진", names:[{name:"김예원"},{name:"손아연"},{name:"추성빈"},{name:"허정윤",leader:true}] },
+    { room:"B302", gender:"F", teacher:"천수진", names:[{name:"김다희",leader:true},{name:"문지현"},{name:"정서인"},{name:"정유정"}] },
+    { room:"B303", gender:"F", teacher:"천수진", names:[{name:"강채윤"},{name:"정소화"},{name:"김혜림",leader:true}] },
+    { room:"B305", gender:"F", teacher:"천수진", names:[{name:"김여원"},{name:"김가영"},{name:"이현희",leader:true}] },
+    { room:"B306", gender:"F", teacher:"천수진", names:[{name:"배채은"},{name:"박연주",leader:true},{name:"김하은"}] },
+    { room:"B707", gender:"M", teacher:"천수진", names:[{name:"박지석",leader:true},{name:"이시헌"},{name:"박재원"}] },
+    { room:"B708", gender:"M", teacher:"천수진", names:[{name:"김동건"},{name:"황동현"},{name:"박보권",leader:true}] },
+    { room:"B713", gender:"M", teacher:"천수진", names:[{name:"강동기"},{name:"백경빈",leader:true},{name:"한정우"}] }
+  ]
+});
+
+// ---------------- 2-12반 ----------------
+ROOMS_DATA.push({
+  classId: "2-12",
+  className: "2-12반",
+  teacher: "박은주",
+  rooms: [
+    { room:"511", gender:"F", teacher:"박은주", names:[{name:"김서진",leader:true},{name:"송희용"}] },
+    { room:"512", gender:"F", teacher:"박은주", names:[{name:"최은채",leader:true},{name:"박효정"}] },
+    { room:"513", gender:"F", teacher:"박은주", names:[{name:"김나경",leader:true},{name:"나유진"},{name:"정산인"}] },
+    { room:"515", gender:"F", teacher:"박은주", names:[{name:"배유림"},{name:"송은채",leader:true},{name:"한가은"}] },
+    { room:"516", gender:"F", teacher:"박은주", names:[{name:"서승주",leader:true},{name:"조아현"},{name:"조휘진"}] },
+    { room:"517", gender:"F", teacher:"박은주", names:[{name:"김은지"},{name:"정다현"},{name:"황연서",leader:true}] },
+    { room:"B705", gender:"M", teacher:"박은주", names:[{name:"김승운"},{name:"이태현"},{name:"정수호",leader:true}] },
+    { room:"B709", gender:"M", teacher:"박은주", names:[{name:"강재준",leader:true},{name:"강찬형"},{name:"이어진"}] },
+    { room:"B710", gender:"M", teacher:"박은주", names:[{name:"최용주",leader:true},{name:"정재윤"}] }
+  ]
+});
+
+// ---------------- 2-13반 ----------------
+ROOMS_DATA.push({
+  classId: "2-13",
+  className: "2-13반",
+  teacher: "정윤호",
+  rooms: [
+    { room:"602", gender:"F", teacher:"정윤호", names:[{name:"박예지"},{name:"박예진",leader:true}] },
+    { room:"B308", gender:"F", teacher:"정윤호", names:[{name:"김가은"},{name:"김보민"},{name:"김성현",leader:true},{name:"김예지"}] },
+    { room:"B309", gender:"F", teacher:"정윤호", names:[{name:"김라진"},{name:"박규리"},{name:"배서영",leader:true},{name:"백시현"}] },
+    { room:"B310", gender:"F", teacher:"정윤호", names:[{name:"박서윤"},{name:"박서현"},{name:"박주영",leader:true},{name:"이수지"}] },
+    { room:"B312", gender:"F", teacher:"정윤호", names:[{name:"이가은"},{name:"장소윤"},{name:"하다현",leader:true}] },
+    { room:"B201", gender:"M", teacher:"정윤호", names:[{name:"김기윤"},{name:"최유건"},{name:"한태웅",leader:true}] },
+    { room:"B208", gender:"M", teacher:"정윤호", names:[{name:"김윤후",leader:true},{name:"임세현"},{name:"임재현"}] },
+    { room:"B210", gender:"M", teacher:"정윤호", names:[{name:"김동하",leader:true},{name:"김동혁"},{name:"박민식"}] }
+  ]
+});
+window.ROOMS_DATA = ROOMS_DATA;
+
+    // ✅ 버스 서브탭 정의
+    const BUS_CAT_TABS = [
+      {key:'to_airport', label:'학교→김해공항'},
+      {key:'jeju_124', label:'제주 내 1·2·4일차'},
+      {key:'jeju_theme_d3', label:'3일차 테마별'},
+      {key:'to_school', label:'김해공항→학교'},
+    ];
+    const BUS_L2_MAP = {
+      to_airport: Array.from({length:12}).map((_,i)=>({key:`bus${i+1}`, label:`${i+1}호차`})),
+      to_school:  Array.from({length:12}).map((_,i)=>({key:`bus${i+1}`, label:`${i+1}호차`})),
+      jeju_124:   Array.from({length:13}).map((_,i)=>({key:`bus${i+1}`, label:`${i+1}호차`})),
+      jeju_theme_d3: [ {key:'heal', label:'힐링'}, {key:'actA', label:'액티비티 A'}, {key:'actB', label:'액티비티 B'} ]
+    };
+    const BUS_L3_MAP = {
+      heal: [1,2,3,4].map(n=>({key:`bus${n}`, label:`${n}호차`})),
+      actA: [5,6,7,13].map(n=>({key:`bus${n}`, label:`${n}호차`})),
+      actB: [8,9,10,11,12].map(n=>({key:`bus${n}`, label:`${n}호차`})),
+    };
+
+    // ✅ 버스 명단 데이터 (예시)
+ 
+window.BUS_ROSTER = window.BUS_ROSTER || {};
+
+
+// 학교 → 김해공항
+window.BUS_ROSTER.to_airport = {
+  bus1: { teachers: ["이은주","김규원"], students: ['강민찬','김가은','김민지','김지민','김현준','노채원','문민우','박강재','박지원','백경민','선희주','손교창','송시연','안석범','여민준','윤시우','윤준호','윤휘식','이주영','이지한','이지훈','임승희','정유리','조세연','조재환','최유니','탁연우','김혜림(11반)','배채은(11반)','최현웅(11반)','조은성(12반)'] },
+  bus2: { teachers: ["한효식","최웅진"], students: ['강여준','강은찬','김건우','김도균','김보영','김석준','김원영','김지민','김찬영','남휘준','박상언','박신후','박재은','박한미루','부명진','손유리','안지홍','유건우','유수린','윤준희','이민호','이상오','이정인','이주은','조예슬','추영욱','김예원(11반)','손아연(11반)'] },
+  bus3: { teachers: ["권해경"], students: ['고지원','김건우','김나균','김대현','김동윤','김민재','김민준','김민지','김수빈','김윤지','김지안','서유은','신주연','이예준','이재찬','장우혁','장현석','조서은','조하경','조하윤','진동현','최세원','최평진','허정우'] },
+  bus4: { teachers: ["김지은"], students: ['김대연','김민준','김민진','김하민','민정현','배주호','서유영','선광민','송시혁','이도경','이서영','이정연','이현서','이현준','장예진','전은','정세윤','정재훈','주수현','최서영','최은호','허승리','홍승범','김가영(11반)','이현희(11반)'] },
+  bus5: { teachers: ["임영아","이영옥"], students: ['강민우','강주현','구서형','권보경','권호승','김강민','김건우','김동헌','박소현','박재이','박지민','백지혜','서지호','송인성','송해나','신지웅','양다연','염아린','이가연','이도경','이동영','이소윤','이유안','전한비','정준서','한진우','허서연','고은서','김다희(11반)','정유정(11반)'] },
+  bus6: { teachers: ["김명준","김재환"], students: ['강지효','고준혁','구준형','김연우','김영민','김화민','류경준','류아형','박건오','박수빈','박예빈','박예진','박태현','배서윤','변주상','송현욱','양진형','이준서','이지민','이지서','이혜원','전혜윤','정민규','최성민','최희주','김동건(11반)','박보권(11반)','황동현(11반)'] },
+  bus7: { teachers: ["황하나"], students: ['강지윤','권세빈','김다연','김도경','김도현','김명군','김민서','김민주','노가연','박민규','서형준','선정민','안하랑','오민석','윤채빈','이준규','이휘윤','임지빈','장현욱','정현희','조민채','조연지','최가은','최지원','하민찬','현애다','황정현','강동기(11반)','한정우(11반)'] },
+  bus8: { teachers: ["유현주","천수진"], students: ['강은서','김민준','김민지','노시후','박수빈','박시우','박연아','박준수','박현주','서형석','안다은','양가윤','양예원','엄태욱','오유진','윤세현','윤예성','이승언','이준희','이현서','임시현','장예린','전유찬','전혜림','정유진','정준우','주우정','진민주','최지원','박재원(11반)','백경빈(11반)'] },
+  bus9: { teachers: ["강영현"], students: ['구현지','김리원','김민','김서현','김수민','김재서','김종서','김하경','김하윤','노혜진','문소희','박가람','박민서','박보현','박성빈','박예지','박준후','박호서','신은서','안상민','오서윤','이소미','이한별','정영수','조민재','황다현','황수빈','강채윤(11반)','김하은(11반)'] },
+  bus10:{ teachers: ["권대혁","전병곤"], students: ['강예슬','공영서','구수영','김예닮','김온유','김태림','김하진','마재은','민준서','박시원','박윤후','변재욱','부서현','서인우','서채영','신율','양정현','여한을','윤상현','윤혜림','이도연','이수아','이은재','이정윤','이지우','장연우','정윤경','최유빈','추성빈(11반)','허정윤(11반)'] },
+  bus11:{ teachers: ["박은주","안병갑"], students: ['강재준','강찬형','김나경','김서진','김승운','김은지','나유진','박효정','배유림','서승주','송은채','송희용','이어진','이태현','정다현','정산인','정수호','정재윤','조아현','조휘진','최용주','최은채','한가은','황연서','김여원(11반)','정서인(11반)','문지현(11반)'] },
+  bus12:{ teachers: ["정윤호","양상현"], students: ['김가은','김기윤','김동하','김동혁','김라진','김보민','김성현','김예지','김윤후','박규리','박민식','박서윤','박서현','박예지','박예진','박주영','배서영','백시현','이가은','이수지','임세현','임재현','장소윤','최유건','하다현','한태웅','박연주(11반)','이시헌(11반)','박지석(11반)','정소화(11반)'] }
+};
+
+// 김해공항 → 학교
+window.BUS_ROSTER.to_school = {
+  bus1: { teachers:["이은주"], students:["강민찬","김가은","김민지","김지민","김현준","노채원","문민우","박강재","박지원","백경민","선희주","손교창","송시연","안석범","여민준","윤시우","윤준호","윤휘식","이주영","이지한","이지훈","임승희","정유리","조세연","조재환","최유니","탁연우"] },
+  bus2: { teachers:["한효식","최웅진"], students:["강여준","강은찬","김건우","김도균","김보영","김석준","김원영","김지민","김찬영","남휘준","박상언","박신후","박재은","박한미루","부명진","손유리","안지홍","유건우","유수린","윤준희","이민호","이상오","이정인","이주은","조예슬","추영욱"] },
+  bus3: { teachers:["황하나","이영옥"], students:["강지윤","권세빈","김다연","김도경","김도현","김명군","김민서","김민주","노가연","박민규","서형준","선정민","안하랑","오민석","윤채빈","이준규","이휘윤","임지빈","장현욱","정현희","조민채","조연지","최가은","최지원","하민찬","현애다"] },
+  bus4: { teachers:["강영현","이영옥"], students:["구현지","김리원","김민","김서현","김수민","김재서","김종서","김하경","김하윤","노혜진","문소희","박가람","박민서","박보현","박성빈","박예지","박준후","박호서","신은서","안상민","오서윤","이소미","이한별","정영수","조민재","황다현","황수빈"] },
+  bus5: { teachers:["천수진"], students:["강동기","강채윤","김가영","김다희","김동건","김여원","김예원","김하은","김혜림","문지현","박보권","박연주","박재원","박지석","배채은","백경빈","손아연","이시헌","이현희","정서인","정소화","정유정","최현웅","추성빈","한정우","허정윤","황동현","김민지(3반)","김수빈(3반)","김윤지(3반)","조서은(3반)"] },
+  bus6: { teachers:["정윤호","전병곤"], students:["강지효","고준혁","구준형","김연우","김영민","김화민","류경준","류아형","박건오","박수빈","박예빈","박예진","박태현","배서윤","변주상","송현욱","양진형","이준서","이지민","이지서","이혜원","전혜윤","정민규","최성민","최희주"] },
+  bus7: { teachers:["김지은"], students:["김대연","김민준","김민진","김하민","민정현","배주호","서유영","선광민","송시혁","이도경","이서영","이정연","이현서","이현준","장예진","전은","정세윤","정재훈","주수현","최서영","최은호","허승리","홍승범"] },
+  bus8: { teachers:["임영아"], students:["강민우","강주현","구서형","권보경","권호승","김강민","김건우","김동헌","박소현","박재이","박지민","백지혜","서지호","송인성","송해나","신지웅","양다연","염아린","이가연","이도경","이동영","이소윤","이유안","전한비","정준서","한진우","허서연","고은서"] },
+  bus9: { teachers:["김명준","양상현"], students:["강지효","고준혁","구준형","김연우","김영민","김화민","류경준","류아형","박건오","박수빈","박예빈","박예진","박태현","배서윤","변주상","송현욱","양진형","이준서","이지민","이지서","이혜원","전혜윤","정민규","최성민","최희주"] },
+  bus10:{ teachers:["유현주"], students:["강은서","김민준","김민지","노시후","박수빈","박시우","박연아","박준수","박현주","서형석","안다은","양가윤","양예원","엄태욱","오유진","윤세현","윤예성","이승언","이준희","이현서","임시현","장예린","전유찬","전혜림","정유진","주우정","진민주","최지원"] },
+  bus11:{ teachers:["권대혁","권해경"], students:["강예슬","공영서","구수영","김예닮","김온유","김태림","김하진","마재은","민준서","박시원","박윤후","변재욱","부서현","서인우","서채영","신율","양정현","여한을","윤상현","윤혜림","이도연","이수아","이은재","이정윤","이지우","장연우","정윤경","최유빈","고지원(3반)","김건우(3반)","김나균(3반)","김대현(3반)","김동윤(3반)","김민재(3반)","김민준(3반)"] },
+  bus12:{ teachers:["안병갑","박은주"], students:["강재준","강찬형","김나경","김서진","김승운","김은지","나유진","박효정","배유림","서승주","송은채","송희용","이어진","이태현","정다현","정산인","정수호","정재윤","조아현","조은성","조휘진","최용주","최은채","한가은","황연서","이예준(3반)","이재찬(3반)","장우혁(3반)","장현석(3반)","진동현(3반)","최세원(3반)","최평진(3반)","허정우(3반)"] }
+};
+
+// 제주 내 1·2·4일차 (bus1..bus13)
+window.BUS_ROSTER.jeju_124 = {
+  bus1:  { teachers:["이은주"],            students:["강민찬","김가은","김민지","김지민","김현준","노채원","문민우","박강재","박지원","백경민","선희주","손교창","송시연","안석범","여민준","윤시우","윤준호","윤휘식","이주영","이지한","이지훈","임승희","정유리","조세연","조재환","최유니","탁연우"] },
+  bus2:  { teachers:["한효식","최웅진"],   students:["강여준","강은찬","김건우","김도균","김보영","김석준","김원영","김지민","김찬영","남휘준","박상언","박신후","박재은","박한미루","부명진","손유리","안지홍","유건우","유수린","윤준희","이민호","이상오","이정인","이주은","조예슬","추영욱"] },
+  bus3:  { teachers:["권해경"],            students:["고지원","김건우","김나균","김대현","김동윤","김민재","김민준","김민지","김수빈","김윤지","김지안","서유은","신주연","이예준","이재찬","장우혁","장현석","조서은","조하경","조하윤","진동현","최세원","최평진","허정우"] },
+  bus4:  { teachers:["김지은"],            students:["김대연","김민준","김민진","김하민","민정현","배주호","서유영","선광민","송시혁","이도경","이서영","이정연","이현서","이현준","장예진","전은","정세윤","정재훈","주수현","최서영","최은호","허승리","홍승범"] },
+  bus5:  { teachers:["임영아","이영옥"],   students:["강민우","강주현","구서형","권보경","권호승","김강민","김건우","김동헌","박소현","박재이","박지민","백지혜","서지호","송인성","송해나","신지웅","양다연","염아린","이가연","이도경","이동영","이소윤","이유안","전한비","정준서","한진우","허서연","고은서"] },
+  bus6:  { teachers:["김명준","김재환"],   students:["강지효","고준혁","구준형","김연우","김영민","김화민","류경준","류아형","박건오","박수빈","박예빈","박예진","박태현","배서윤","변주상","송현욱","양진형","이준서","이지민","이지서","이혜원","전혜윤","정민규","최성민","최희주"] },
+  bus7:  { teachers:["황하나"],            students:["강지윤","권세빈","김다연","김도경","김도현","김명군","김민서","김민주","노가연","박민규","서형준","선정민","안하랑","오민석","윤채빈","이준규","이휘윤","임지빈","장현욱","정현희","조민채","조연지","최가은","최지원","하민찬","현애다","황정현"] },
+  bus8:  { teachers:["유현주"],            students:["강은서","김민준","김민지","노시후","박수빈","박시우","박연아","박준수","박현주","서형석","안다은","양가윤","양예원","엄태욱","오유진","윤세현","윤예성","이승언","이준희","이현서","임시현","장예린","전유찬","전혜림","정유진","정준우","주우정","진민주","최지원"] },
+  bus9:  { teachers:["강영현"],            students:["구현지","김리원","김민","김서현","김수민","김재서","김종서","김하경","김하윤","노혜진","문소희","박가람","박민서","박보현","박성빈","박예지","박준후","박호서","신은서","안상민","오서윤","이소미","이한별","정영수","조민재","황다현","황수빈"] },
+  bus10: { teachers:["권대혁","전병곤"],   students:["강예슬","공영서","구수영","김예닮","김온유","김태림","김하진","마재은","민준서","박시원","박윤후","변재욱","부서현","서인우","서채영","신율","양정현","여한을","윤상현","윤혜림","이도연","이수아","이은재","이정윤","이지우","장연우","정윤경","최유빈"] },
+  bus11: { teachers:["천수진","김규원"],   students:["강동기","강채윤","김가영","김다희","김동건","김여원","김예원","김하은","김혜림","문지현","박보권","박연주","박재원","박지석","배채은","백경빈","손아연","이시헌","이현희","정서인","정소화","정유정","최현웅","추성빈","한정우","허정윤","황동현","조은성"] },
+  bus12: { teachers:["안병갑","박은주"],   students:["강재준","강찬형","김나경","김서진","김승운","김은지","나유진","박효정","배유림","서승주","송은채","송희용","이어진","이태현","정다현","정산인","정수호","정재윤","조아현","조휘진","최용주","최은채","한가은","황연서"] },
+  bus13: { teachers:["정윤호","양상현"],   students:["김가은","김기윤","김동하","김동혁","김라진","김보민","김성현","김예지","김윤후","박규리","박민식","박서윤","박서현","박예지","박예진","박주영","배서영","백시현","이가은","이수지","임세현","임재현","장소윤","최유건","하다현","한태웅"] }
+};
+
+// 3일차 테마별 (테마→busN 2단 구조)
+window.BUS_ROSTER.jeju_theme_d3 = {
+  heal: {
+    bus1: { teachers:["황하나"], students:[
+      "1반 김가은","1반 김민지","1반 선희주","1반 송시연","1반 윤시우","1반 이주영","1반 정유리","1반 조세연","1반 최유니",
+      "2반 강여준","2반 김건우","2반 김보영","2반 김원영","2반 남휘준","2반 유수린","2반 추영욱",
+      "3반 김민지","3반 김수빈","3반 김윤지","3반 서유은","3반 신주연","3반 장현석","3반 조서은","3반 조하경","3반 진동현"
+    ]},
+    bus2: { teachers:["임영아"], students:[
+      "4반 김대연","4반 김민진","4반 김하민","4반 민정현","4반 서유영","4반 이도경","4반 이서영","4반 이정연","4반 이현서","4반 장예진","4반 전은","4반 정재훈","4반 주수현","4반 최은호",
+      "5반 강주현","5반 박소현","5반 박재이","5반 박지민","5반 백지혜","5반 송해나","5반 허서연","5반 고은서",
+      "13반 김기윤","13반 김예지"
+    ]},
+    bus3: { teachers:["강영현"], students:[
+      "6반 강지효","6반 박수빈","6반 정민규",
+      "7반 강지윤","7반 김다연","7반 김도경","7반 김민서","7반 서형준","7반 선정민","7반 안하랑","7반 윤채빈","7반 이휘윤","7반 정현희","7반 조민채","7반 조연지","7반 최지원","7반 현애다",
+      "8반 양가윤","8반 이현서","8반 전혜림","8반 최지원","8반 이승언",
+      "9반 김수민","9반 김하경","9반 김하윤","9반 박보현","9반 황수빈"
+    ]},
+    bus4: { teachers:["김지은","김규원"], students:[
+      "10반 강예슬","10반 구수영","10반 김온유","10반 김하진","10반 박시원","10반 양정현","10반 이도연","10반 이정윤","10반 이지우",
+      "11반 강채윤","11반 김가영","11반 김여원","11반 김예원","11반 손아연","11반 이현희","11반 최현웅","11반 추성빈","11반 허정윤",
+      "12반 김서진","12반 서승주","12반 송희용","12반 정산인","12반 조아현","12반 조은성","12반 조휘진","12반 최은채","12반 황연서"
+    ]}
+  },
+  actA: {
+    bus5: { teachers:["이은주","이영옥"], students:[
+      "1반 강민찬","1반 김지민","1반 김현준","1반 노채원","1반 문민우","1반 박지원","1반 백경민","1반 손교창","1반 안석범","1반 여민준","1반 윤준호","1반 윤휘식","1반 이지훈","1반 임승희","1반 조재환","1반 탁연우",
+      "4반 배주호","4반 선광민","4반 송시혁","4반 이현준","4반 정세윤","4반 최서영","4반 허승리","4반 홍승범",
+      "9반 김재서","9반 안상민","9반 박준후"
+    ]},
+    bus6: { teachers:["박은주","전병곤"], students:[
+      "2반 강은찬","2반 김도균","2반 김석준","2반 김지민","2반 김찬영","2반 박상언","2반 박신후","2반 박재은","2반 박한미루","2반 부명진","2반 손유리","2반 안지홍","2반 유건우","2반 윤준희","2반 이민호","2반 이상오","2반 이정인","2반 이주은","2반 조예슬",
+      "12반 김나경","12반 김은지","12반 나유진","12반 박효정","12반 배유림","12반 송은채","12반 정다현","12반 한가은"
+    ]},
+    bus7: { teachers:["천수진"], students:[
+      "3반 고지원","3반 김나균","3반 김대현","3반 김동윤","3반 김민재","3반 김민준","3반 김지안","3반 이예준","3반 이재찬","3반 장우혁","3반 조하윤","3반 최세원","3반 최평진","3반 허정우",
+      "7반 권세빈","7반 김도현","7반 김명군","7반 김민주","7반 박민규","7반 오민석","7반 이준규","7반 장현욱","7반 최가은","7반 하민찬","7반 황정현",
+      "6반 변주상","5반 이가연","5반 전한지","8반 정준우"
+    ]},
+    bus13:{ teachers:["정윤호","김재환"], students:[
+      "13반 김가은","13반 김동혁","13반 김라진","13반 김보민","13반 김성현","13반 김윤후","13반 박규리","13반 박민식","13반 박서윤","13반 박서현","13반 박예지","13반 박예진","13반 박주영","13반 배서영","13반 백시현","13반 이가은","13반 이수지","13반 임세현","13반 임재현","13반 장소윤","13반 하다현","13반 한태웅",
+      "5반 김강민","5반 한진우","5반 이유안","8반 강은서","9반 박민서","11반 정서인"
+    ]}
+  },
+  actB: {
+    bus8:  { teachers:["김명준","안병갑"], students:[
+      "6반 고준혁","6반 구준형","6반 김연우","6반 김영민","6반 김화민","6반 류경준","6반 류아형","6반 박건오","6반 박예빈","6반 박예진","6반 박태현","6반 배서윤","6반 송현욱","6반 양진형","6반 이준서","6반 이지민","6반 이지서","6반 이혜원","6반 전혜윤","6반 최성민","6반 최희주",
+      "5반 권보경","5반 염아린","5반 이도경","5반 이소윤","3반 김건우"
+    ]},
+    bus9:  { teachers:["유현주"], students:[
+      "8반 김민준","8반 김민지","8반 노시후","8반 박수빈","8반 박시우","8반 박연아","8반 박준수","8반 박현주","8반 서형석","8반 안다은","8반 양예원","8반 엄태욱","8반 오유진","8반 윤세현","8반 윤예성","8반 이준희","8반 임시현","8반 장예린","8반 전유찬","8반 정유진","8반 주우정","8반 진민주","5반 강민우"
+    ]},
+    bus10: { teachers:["권해경"], students:[
+      "9반 구현지","9반 김리원","9반 김민","9반 김서현","9반 김종서","9반 노혜진","9반 문소희","9반 박가람","9반 박성빈","9반 박예지","9반 박호서","9반 신은서","9반 오서윤","9반 이소미","9반 이한별","9반 정영수","9반 조민재","9반 황다현",
+      "5반 구서형","5반 양다연","7반 노가연","1반 박강재","1반 이지한","4반 김민준","13반 김동하","7반 임지빈"
+    ]},
+    bus11: { teachers:["권대혁","양상현"], students:[
+      "10반 공영서","10반 김예닮","10반 김태림","10반 마재은","10반 민준서","10반 박윤후","10반 변재욱","10반 부서현","10반 서인우","10반 서채영","10반 신율","10반 여한을","10반 윤상현","10반 윤혜림","10반 이수아","10반 이은재","10반 장연우","10반 정윤경","10반 최유빈",
+      "5반 김동헌","5반 권호승","5반 서지호","5반 송인성","5반 신지웅","5반 이동영","5반 정준서","5반 김건우"
+    ]},
+    bus12: { teachers:["한효식"], students:[
+      "11반 강동기","11반 김다희","11반 김동건","11반 김하은","11반 김혜림","11반 문지현","11반 박보권","11반 박연주","11반 박재원","11반 박지석","11반 배채은","11반 백경빈","11반 이시헌","11반 정소화","11반 정유정","11반 한정우","11반 황동현",
+      "12반 강재준","12반 강찬형","12반 김승운","12반 이어진","12반 이태현","12반 정수호","12반 정재윤","12반 최용주",
+      "13반 최유건"
+    ]}
+  }
+};
+
+
+
+// ======================= DOM 유틸 =======================
+function el(tag, attrs={}, ...children){
+  const $e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (k === 'class') $e.className = v || '';
+    else if (k.startsWith('on') && typeof v === 'function') $e.addEventListener(k.slice(2), v);
+    else $e.setAttribute(k, v);
+  }
+  const flat = [];
+  (function walk(arr){
+    for (const c of arr){
+      if (c == null || c === false) continue;
+      if (Array.isArray(c)) walk(c);
+      else if (c instanceof Node) flat.push(c);
+      else flat.push(document.createTextNode(String(c)));
+    }
+  })(children);
+  flat.forEach(n=> $e.appendChild(n));
+  return $e;
+}
+
+function clear(n){ while(n && n.firstChild) n.removeChild(n.firstChild); }
+
+function makeSubnav($wrapId, items, activeKey, onChange){
+  const wrap = document.getElementById($wrapId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  items.forEach(({key,label})=>{
+    const btn = el('button', {
+      type:'button',
+      class:`tab-btn py-1.5 px-3 rounded-md ${key===activeKey?'active':''}`
+    }, label);
+    btn.addEventListener('click', ()=>{
+      wrap.querySelectorAll('.tab-btn').forEach(b=> b.classList.remove('active'));
+      btn.classList.add('active');
+      onChange(key);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+
+    // ======================= 일정 UI =======================
+    const SCHEDULE_TABS = [
+      {key:'D1', label:'1일차'},
+      {key:'D2', label:'2일차'},
+      {key:'D3', label:'3일차'},
+      {key:'D4', label:'4일차'},
+    ];
+    const SCHEDULE_TABS_L2 = {
+      D3: [ {key:'heal', label:'힐링'}, {key:'actA', label:'액티비티 A'}, {key:'actB', label:'액티비티 B'} ],
+      D4: [ {key:'jin1', label:'1진'}, {key:'jin2', label:'2진'} ]
+    };
+
+// ===== 여기부터 교체 =====
+function renderScheduleContent(dayKey, subKey){
+  const content = document.getElementById('schedule-content');
+  content.innerHTML = '';
+
+  const day = SCHEDULE_DATA.find(d=> d.day===dayKey);
+  if(!day){
+    content.appendChild(el('p',{class:'text-sm text-gray-500'},'해당 일자 데이터가 없습니다.'));
+    return;
+  }
+
+  // 기본(D1/D2)
+  let items = day.items || [];
+
+  // D3: 테마별
+  if(dayKey==='D3' && day.themes){
+    const map = day.themes || {};
+    const key = subKey && map[subKey] ? subKey : Object.keys(map)[0];
+    items = (map[key] || []);
+  }
+
+  // D4: 진별
+  if(dayKey==='D4' && day.jins){
+    const map = day.jins || {};
+    const key = subKey && map[subKey] ? subKey : Object.keys(map)[0];
+    items = (map[key] || []);
+  }
+
+  if(!items.length){
+    content.appendChild(el('p',{class:'text-sm text-gray-500'},'등록된 일정이 없습니다.'));
+    return;
+  }
+
+  const list = el('ul',{class:'list-disc pl-5 space-y-1 text-gray-700 text-sm'},
+    items.map(it=> el('li',{}, `${it.time} — ${it.text}`))
+  );
+  content.appendChild(list);
+}
+
+// 상단 일정 탭/서브탭 표시 + 클릭 처리
+function renderScheduleUI(){
+  let active = 'D1';
+  let subActive = null;
+
+  // 1차 탭(D1~D4)
+  makeSubnav('schedule-subnav', SCHEDULE_TABS, active, (k)=>{
+    active = k;
+
+    // D3/D4면 2차 서브탭 표시
+    if (SCHEDULE_TABS_L2[active]){
+      const l2 = SCHEDULE_TABS_L2[active];
+      makeSubnav('schedule-subnav-2', l2, subActive, (sk)=>{
+        subActive = sk;
+        renderScheduleContent(active, subActive);
+      });
+      subActive = l2[0].key;          // 첫번째 서브탭 선택
+      renderScheduleContent(active, subActive);
+    } else {
+      document.getElementById('schedule-subnav-2').innerHTML = '';
+      renderScheduleContent(active);
+    }
+  });
+
+  // 최초 1회 렌더
+  if (SCHEDULE_TABS_L2[active]){
+    const l2 = SCHEDULE_TABS_L2[active];
+    makeSubnav('schedule-subnav-2', l2, l2[0].key, (sk)=>{
+      subActive = sk;
+      renderScheduleContent(active, subActive);
+    });
+    subActive = l2[0].key;
+    renderScheduleContent(active, subActive);
+  } else {
+    renderScheduleContent(active);
+  }
+}
+// ===== 여기까지 교체 =====
+
+  // ===== 여기부터 새로 추가 (renderBusUI 바로 위) =====
+function renderBusList(roster){
+  const content = document.getElementById('bus-content');
+  content.innerHTML = '';
+
+  const entries = Object.entries(roster || {});
+  if (!entries.length){
+    content.appendChild(el('p',{class:'text-sm text-gray-500'},'명단이 없습니다.'));
+    return;
+  }
+
+  entries.forEach(([busKey, data])=>{
+    const title = busKey.startsWith('bus') ? (busKey.replace('bus','') + '호차') : busKey;
+    const teachers = (data.teachers || []).join(', ') || '-';
+    const studentsWrap = el('div',{},
+      (data.students || []).map(n => el('span',{class:'name-chip'}, n))
+    );
+
+    const card = el('div',{class:'card mb-3'},
+      el('h3',{class:'font-semibold mb-1'}, title),
+      el('p',{class:'text-sm text-gray-600 mb-2'}, '인솔: ' + teachers),
+      studentsWrap
+    );
+    content.appendChild(card);
+  });
+}
+// ===== 여기까지 새로 추가 =====
+
+    function renderBusUI(){
+      let cat = 'to_airport';
+      let l2 = null; // busXX or theme
+      let l3 = null; // busXX (for theme)
+
+      const applyL3 = ()=>{
+        const l3tabs = (cat==='jeju_theme_d3' && BUS_L3_MAP[l2]) ? BUS_L3_MAP[l2] : [];
+        makeSubnav('bus-subnav-3', l3tabs, l3, (k)=>{ l3=k; const roster = BUS_ROSTER[cat]?.[l2] ? { [k]: BUS_ROSTER[cat][l2][k] } : {}; renderBusList(roster); });
+        if(l3tabs.length){ l3 = l3tabs[0].key; const roster = BUS_ROSTER[cat]?.[l2] ? { [l3]: BUS_ROSTER[cat][l2][l3] } : {}; renderBusList(roster); }
+        else { document.getElementById('bus-subnav-3').innerHTML=''; }
+      };
+
+      const applyL2 = ()=>{
+        const l2tabs = BUS_L2_MAP[cat] || [];
+        makeSubnav('bus-subnav-2', l2tabs, l2, (k)=>{
+          l2=k;
+          if(cat==='jeju_theme_d3'){ applyL3(); }
+          else {
+            document.getElementById('bus-subnav-3').innerHTML='';
+            const roster = BUS_ROSTER[cat] ? { [l2]: BUS_ROSTER[cat][l2] } : {};
+            renderBusList(roster);
+          }
+        });
+        if(l2tabs.length){ l2 = l2tabs[0].key; if(cat==='jeju_theme_d3'){ applyL3(); } else { const roster = BUS_ROSTER[cat] ? { [l2]: BUS_ROSTER[cat][l2] } : {}; renderBusList(roster); } }
+      };
+
+      makeSubnav('bus-subnav', BUS_CAT_TABS, cat, (k)=>{ cat=k; applyL2(); });
+      applyL2();
+    }
+
+// ===== 여기부터 새로 추가 (renderBusUI 다음) =====
+function renderRoomsUI(){
+  // 상단 반(클래스) 서브탭 만들기
+  const items = (ROOMS_DATA || []).map(cls => ({ key: cls.classId, label: cls.className }));
+  let active = items[0]?.key || null;
+
+  const draw = ()=>{
+    const content = document.getElementById('rooms-content');
+    content.innerHTML = '';
+    const cls = (ROOMS_DATA || []).find(c => c.classId === active);
+    if (!cls){
+      content.appendChild(el('p',{class:'text-sm text-gray-500'}, '반(클래스) 데이터를 찾지 못했습니다.'));
+      return;
+    }
+
+    (cls.rooms || []).forEach(r=>{
+      const header = `${cls.className} · ${r.room} (${r.gender==='F'?'여':'남'})`;
+      const names = (r.names || []).map(p => el('span',{class:'name-chip'}, p.name + (p.leader ? '★' : '')));
+      const card = el('div',{class:'card'},
+        el('div',{class:'font-semibold mb-1'}, header),
+        el('div',{class:'text-sm text-gray-600 mb-2'}, `담당: ${r.teacher || '-'}`),
+        el('div',{}, names)
+      );
+      content.appendChild(card);
+    });
+  };
+
+  makeSubnav('rooms-subnav', items, active, (k)=>{ active=k; draw(); });
+  draw();
+}
+// ===== 여기까지 새로 추가 =====
+
+
+    // ======================= 기타 리스트 =======================
+    const PACKING_LIST = ['학생증/신분증', '복용 중인 약', '충전기/보조배터리', '우산/우비', '운동화/여벌 옷', '세면도구'];
+    const DELIVERY_RULES = ['허가된 시간/장소에서만', '분리수거 준수', '22:00 이후 금지', '지도 교사 지침 준수'];
+
+    function renderLists(){
+      const pl = document.querySelector('#packing-list'); pl.innerHTML=''; PACKING_LIST.forEach(t=> pl.appendChild(el('li',{}, t)));
+      const dr = document.querySelector('#delivery-rules'); dr.innerHTML=''; DELIVERY_RULES.forEach(t=> dr.appendChild(el('li',{}, t)));
+    }
+
+    // ======================= 장소별 주의사항 =======================
+    const NOTES_TABS = [
+      {key:'dongmun', label:'동문시장'},
+      {key:'windkart', label:'윈드카트1947'},
+      {key:'waterworld', label:'제주 워터월드'},
+      {key:'woljung-kayak', label:'월정리 카약'},
+      {key:'safety', label:'안전사고 예방'},
+    ];
+    const PLACE_NOTES = {
+      'dongmun': ['혼잡 시간대 지갑/휴대폰 등 소지품 주의', '시식/구매 시 대기 줄 질서 유지', '노점 차량 이동로 방해 금지'],
+      'windkart': ['탑승 전 안전 수칙 숙지(브리핑 필수)', '헬멧/보호장비 착용', '우천·강풍 시 진행 여부 확인'],
+      'waterworld': ['수영장 내 뛰지 않기', '튜브/장비 사용 규정 준수', '탈의실/샤워실 휴대품 관리'],
+      'woljung-kayak': ['구명조끼 반드시 착용', '파도/바람 세기 확인 후 탑승', '사진 촬영 시 균형 주의'],
+      'safety': ['안전보다 우선하는 일정은 없음', '혼자 이동 금지, 2인 이상 동행', '비상연락은 인솔 교사에게 즉시 보고']
+    };
+
+    function renderNotesContent(key){
+      const content = document.getElementById('notes-content');
+      content.innerHTML = '';
+      const items = PLACE_NOTES[key] || [];
+      const card = el('div',{class:'card'},[
+        el('ul',{class:'list-disc pl-5 text-sm text-gray-700 space-y-1'}, items.map(x=> el('li',{}, x)))
+      ]);
+      content.appendChild(card);
+    }
+
+    function renderNotesUI(){
+      let active = NOTES_TABS[0].key;
+      makeSubnav('notes-subnav', NOTES_TABS, active, (k)=>{ active=k; renderNotesContent(active); });
+      renderNotesContent(active);
+    }
+
+    // ======================= 상단 탭 전환 =======================
+    function setupTabs(){
+      // 모든 상단 탭에 직접 바인딩
+      const all = document.querySelectorAll('header .tab-btn[data-target]');
+      all.forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          e.preventDefault();
+          document.querySelectorAll('header .tab-btn').forEach(b=> b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach(p=> p.classList.remove('active'));
+          btn.classList.add('active');
+          const t = document.querySelector(btn.dataset.target);
+          if(t) t.classList.add('active');
+        });
+      });
+    }
+
+    
+
+    // ======================= 검색 (내 정보) =======================
+  
+function findMyInfo(name){
+  // 이름 정규화: "11반 배채은", "배채은(11반)" → "배채은"
+  const normalize = (s) => {
+    if (!s) return '';
+    let x = (''+s).trim();
+    x = x.replace(/^\d+\s*반\s*/,''); // 앞쪽 "11반 " 제거
+    x = x.replace(/\([^)]*\)/g,'');   // 괄호 안 반정보 제거
+    return x.trim();
+  };
+
+  const target = normalize(name);
+  if (!target) return { rooms:[], bus:{to_airport:[], jeju124:[], d3:[], to_school:[]} };
+
+  // ---------- 방 배정 ----------
+  const rooms = [];
+  (window.ROOMS_DATA||[]).forEach(cls=>{
+    (cls.rooms||[]).forEach(r=>{
+      (r.names||[]).forEach(o=>{
+        if (normalize(o.name) === target){
+          rooms.push({ className: cls.className, room: r.room, teacher: r.teacher||'', gender: r.gender });
+        }
+      });
+    });
+  });
+
+  const inList = (arr=[]) => (arr||[]).some(s => normalize(s) === target);
+
+  // ---------- 1) 학교 → 김해공항 ----------
+  const bus_to_airport = [];
+  if (window.BUS_ROSTER?.to_airport){
+    Object.entries(window.BUS_ROSTER.to_airport).forEach(([busKey,info])=>{
+      if (inList(info.students)){
+        bus_to_airport.push({ busName: busKey.replace('bus','')+'호차', teachers: (info.teachers||[]).join(', ') });
+      }
+    });
+  }
+
+  // ---------- 2) 제주 내 1·2·4일차 ----------
+  const bus_jeju124 = [];
+  if (window.BUS_ROSTER?.jeju_124){
+    Object.entries(window.BUS_ROSTER.jeju_124).forEach(([busKey,info])=>{
+      if (inList(info.students)){
+        bus_jeju124.push({ busName: busKey.replace('bus','')+'호차', teachers: (info.teachers||[]).join(', ') });
+      }
+    });
+  }
+
+  // ---------- 3) 3일차 테마별 ----------
+  const THEME_LABEL = { heal:'힐링', actA:'액티비티 A', actB:'액티비티 B' };
+  const bus_d3 = [];
+  if (window.BUS_ROSTER?.jeju_theme_d3){
+    Object.entries(window.BUS_ROSTER.jeju_theme_d3).forEach(([themeKey, busesObj])=>{
+      Object.entries(busesObj||{}).forEach(([busKey,info])=>{
+        if (inList(info.students)){
+          bus_d3.push({ theme: THEME_LABEL[themeKey]||themeKey, busName: busKey.replace('bus','')+'호차', teachers: (info.teachers||[]).join(', ') });
+        }
+      });
+    });
+  }
+
+  // ---------- 4) 김해공항 → 학교 ----------
+  const bus_to_school = [];
+  if (window.BUS_ROSTER?.to_school){
+    Object.entries(window.BUS_ROSTER.to_school).forEach(([busKey,info])=>{
+      if (inList(info.students)){
+        bus_to_school.push({ busName: busKey.replace('bus','')+'호차', teachers: (info.teachers||[]).join(', ') });
+      }
+    });
+  }
+
+  return {
+    rooms,
+    bus: {
+      to_airport: bus_to_airport,
+      jeju124: bus_jeju124,
+      d3: bus_d3,
+      to_school: bus_to_school
+    }
+  };
+}
+
+function renderMyInfo(res){
+  const $ = document.querySelector('#result'); $.innerHTML='';
+  const b = res.bus || {};
+  const emptyRooms = !(res.rooms && res.rooms.length);
+  const emptyBuses =
+    !(b.to_airport && b.to_airport.length) &&
+    !(b.jeju124 && b.jeju124.length) &&
+    !(b.d3 && b.d3.length) &&
+    !(b.to_school && b.to_school.length);
+
+  if (emptyRooms && emptyBuses){
+    $.appendChild(el('p',{class:'text-sm text-gray-500'}, '일치하는 정보를 찾지 못했습니다. 이름 철자를 확인해 주세요.'));
+    return;
+  }
+
+  // 방 배정
+  if (res.rooms && res.rooms.length){
+    const card = el('div',{class:'card'},[
+      el('h3',{class:'font-semibold mb-2'},'방 배정'),
+      ...res.rooms.map(x=> el('div',{class:'kv mb-1'},[
+        el('div',{class:'k'},'반/호실'), el('div',{class:'v'}, `${x.className} · ${x.room}`),
+        el('div',{class:'k'},'성별'),   el('div',{class:'v'}, x.gender==='F'?'여학생':'남학생'),
+        el('div',{class:'k'},'담당'),   el('div',{class:'v'}, x.teacher||'-')
+      ]))
+    ]);
+    $.appendChild(card);
+  }
+
+  // 1) 학교 → 김해공항
+  if (b.to_airport && b.to_airport.length){
+    const card = el('div',{class:'card'},[
+      el('h3',{class:'font-semibold mb-2'},'학교 → 김해공항'),
+      ...b.to_airport.map(x=> el('div',{class:'kv mb-1'},[
+        el('div',{class:'k'},'노선'),   el('div',{class:'v'}, x.busName),
+        el('div',{class:'k'},'인솔'),   el('div',{class:'v'}, x.teachers || '-')
+      ]))
+    ]);
+    $.appendChild(card);
+  }
+
+  // 2) 제주 내 1·2·4일차
+  if (b.jeju124 && b.jeju124.length){
+    const card = el('div',{class:'card'},[
+      el('h3',{class:'font-semibold mb-2'},'제주 내 1·2·4일차'),
+      ...b.jeju124.map(x=> el('div',{class:'kv mb-1'},[
+        el('div',{class:'k'},'노선'),   el('div',{class:'v'}, x.busName),
+        el('div',{class:'k'},'인솔'),   el('div',{class:'v'}, x.teachers || '-')
+      ]))
+    ]);
+    $.appendChild(card);
+  }
+
+  // 3) 3일차 테마별
+  if (b.d3 && b.d3.length){
+    const card = el('div',{class:'card'},[
+      el('h3',{class:'font-semibold mb-2'},'3일차 테마별'),
+      ...b.d3.map(x=> el('div',{class:'kv mb-1'},[
+        el('div',{class:'k'},'테마'),   el('div',{class:'v'}, x.theme || '-'),
+        el('div',{class:'k'},'노선'),   el('div',{class:'v'}, x.busName),
+        el('div',{class:'k'},'인솔'),   el('div',{class:'v'}, x.teachers || '-')
+      ]))
+    ]);
+    $.appendChild(card);
+  }
+
+  // 4) 김해공항 → 학교
+  if (b.to_school && b.to_school.length){
+    const card = el('div',{class:'card'},[
+      el('h3',{class:'font-semibold mb-2'},'김해공항 → 학교'),
+      ...b.to_school.map(x=> el('div',{class:'kv mb-1'},[
+        el('div',{class:'k'},'노선'),   el('div',{class:'v'}, x.busName),
+        el('div',{class:'k'},'인솔'),   el('div',{class:'v'}, x.teachers || '-')
+      ]))
+    ]);
+    $.appendChild(card);
+  }
+}
+
+    // ======================= 헬스체크(진단) 배지 =======================
+    function setupHealthcheck(){
+      const badge = document.createElement('div');
+      badge.id = 'hc-badge';
+      badge.style.position = 'fixed';
+      badge.style.right = '10px';
+      badge.style.bottom = '10px';
+      badge.style.zIndex = '9999';
+      badge.style.padding = '6px 10px';
+      badge.style.borderRadius = '10px';
+      badge.style.fontSize = '12px';
+      badge.style.border = '1px solid #e5e7eb';
+      badge.style.background = '#fff7ed'; // 로딩중(주황)
+      badge.style.color = '#111827';
+      badge.style.boxShadow = '0 1px 6px rgba(0,0,0,.08)';
+      badge.textContent = '로딩 중…';
+      document.body.appendChild(badge);
+
+      // 전역 오류 잡아서 빨간 배지로 표시
+      window.addEventListener('error', (e)=>{
+        badge.style.background = '#fee2e2';
+        badge.style.borderColor = '#fecaca';
+        badge.textContent = '오류: ' + (e?.message || '알 수 없는 오류');
+      });
+      window.addEventListener('unhandledrejection', (e)=>{
+        badge.style.background = '#fee2e2';
+        badge.style.borderColor = '#fecaca';
+        badge.textContent = '오류(Promise): ' + (e?.reason?.message || '알 수 없는 오류');
+      });
+      return {
+        ok(txt){ badge.style.background = '#dcfce7'; badge.style.borderColor = '#bbf7d0'; badge.textContent = txt; },
+        info(txt){ badge.textContent = txt; }
+      };
+    }
+
+    // ======================= 초기화 =======================
+    function init(){
+      const hc = setupHealthcheck();
+      setupTabs();
+      renderScheduleUI();
+      renderRoomsUI();
+      renderBusUI();
+      renderLists();
+      renderNotesUI();
+
+      // 탭 바인딩 개수 보고
+      const tabCount = document.querySelectorAll('header .tab-btn[data-target]').length;
+      hc.ok(`JS OK · 탭 ${tabCount}개 바인딩`);
+
+      document.getElementById('btnFind').addEventListener('click', ()=>{
+        const q = document.getElementById('qName').value;
+        const res = findMyInfo(q);
+        renderMyInfo(res);
+      });
+      document.getElementById('qName').addEventListener('keydown', (e)=>{
+        if(e.key==='Enter') document.getElementById('btnFind').click();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{ try{ init(); } catch(e){ console.error(e); alert('초기화 오류가 발생했습니다: '+e.message); } });
+  </script>
+
+
+
+</body>
+</html>
